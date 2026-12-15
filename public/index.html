@@ -1,0 +1,404 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f4511e">
+<title>Yarn</title>
+<style>
+:root{
+  --bg:#f6f3ef;--card:#ffffff;--ink:#1c1a17;--muted:#7a746c;--line:#e8e2da;
+  --brand:#f4511e;--bubble-them:#ffffff;--bubble-me:#f4511e;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#141210;--card:#1e1b18;--ink:#f3eee8;--muted:#9a9187;--line:#2d2925;--bubble-them:#2a2622}
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:#0000;color:var(--ink);font-size:15px}
+body{background:var(--bg)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+.hidden{display:none!important}
+#app{max-width:560px;height:100vh;height:100dvh;margin:0 auto;display:flex;flex-direction:column;background:var(--bg);position:relative;overflow:hidden;box-shadow:0 0 0 1px var(--line)}
+
+/* splash + auth */
+.splash{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:var(--brand);color:#fff}
+.splash .big{font-size:64px}
+.auth{flex:1;overflow:auto;padding:28px 22px;display:flex;flex-direction:column;justify-content:center;gap:18px;background:linear-gradient(160deg,#f4511e 0%,#ff8a3d 60%,#ffb74d 100%)}
+.brand{text-align:center;color:#fff}
+.brand .big{font-size:60px;line-height:1}
+.brand h1{margin:6px 0 4px;font-size:40px;letter-spacing:-1.5px}
+.brand p{margin:0;opacity:.95}
+.card{background:var(--card);border-radius:18px;padding:18px;box-shadow:0 10px 30px rgba(0,0,0,.18)}
+.seg{display:flex;background:var(--bg);border-radius:12px;padding:4px;margin-bottom:14px}
+.seg button{flex:1;border:0;background:none;padding:9px;border-radius:9px;font-weight:600;color:var(--muted)}
+.seg button.on{background:var(--card);color:var(--brand);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.err{color:#d32f2f;font-size:13px;min-height:18px;margin-top:8px}
+
+/* shared controls */
+.inp{width:100%;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;padding:11px 13px;font-size:16px;outline:none}
+.inp:focus{border-color:var(--brand)}
+.btn{border:0;background:var(--brand);color:#fff;border-radius:12px;padding:11px 16px;font-weight:700}
+.btn.sm{padding:7px 12px;font-size:13px;border-radius:10px}
+.btn.ghost{background:var(--bg);color:var(--ink);border:1px solid var(--line)}
+.btn.full{width:100%;margin-top:10px}
+.btn:disabled{opacity:.6}
+.form label{display:block;font-size:12px;font-weight:700;color:var(--muted);margin:12px 0 5px;text-transform:uppercase;letter-spacing:.4px}
+.form .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.muted{color:var(--muted)}
+.sm{font-size:12px}
+.grow{flex:1;min-width:0}
+.ellip{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
+
+/* main shell */
+.main{flex:1;display:flex;flex-direction:column;min-height:0}
+.top{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;padding-top:max(12px,env(safe-area-inset-top));background:var(--brand);color:#fff}
+.logo{font-weight:800;font-size:22px;letter-spacing:-.5px}
+.conn{font-size:12px;display:flex;align-items:center;gap:6px;opacity:.95}
+.conn i{width:8px;height:8px;border-radius:50%;background:#7cfc9a;display:inline-block}
+.conn.off i{background:#ffd54f}
+.content{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.nav{display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+.nav button{flex:1;border:0;background:none;padding:8px 0 7px;color:var(--muted);font-size:11px;display:flex;flex-direction:column;align-items:center;gap:2px;position:relative}
+.nav .ic{font-size:20px;filter:grayscale(1);opacity:.7}
+.nav button.on{color:var(--brand);font-weight:700}
+.nav button.on .ic{filter:none;opacity:1}
+.nbadge{position:absolute;top:3px;left:calc(50% + 6px);background:var(--brand);color:#fff;border-radius:10px;font-size:10px;min-width:16px;padding:1px 5px;font-weight:700;text-align:center}
+
+/* lists */
+.row{display:flex;align-items:center;gap:12px;padding:11px 14px;background:var(--card);border-bottom:1px solid var(--line);cursor:pointer}
+.row:active{background:var(--bg)}
+.r1,.r2{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.r2{margin-top:2px}
+.badge{background:var(--brand);color:#fff;border-radius:10px;min-width:20px;padding:1px 6px;font-size:12px;font-weight:700;text-align:center}
+.sec{padding:14px 14px 6px;font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.5px;color:var(--muted)}
+.bar{display:flex;gap:8px;padding:10px 14px;background:var(--bg);position:sticky;top:0;z-index:2}
+.filters{padding:10px 14px;background:var(--bg);position:sticky;top:0;z-index:2}
+.frow{display:flex;gap:10px;align-items:center;margin-top:8px}
+.frow select{flex:1}
+.chk{display:flex;align-items:center;gap:6px;white-space:nowrap;font-size:14px;color:var(--muted)}
+.empty{text-align:center;padding:48px 28px;color:var(--muted)}
+.empty .ei{font-size:44px}
+.empty b{display:block;color:var(--ink);margin:6px 0 4px}
+.empty p{margin:0}
+.ric{width:46px;height:46px;border-radius:14px;background:var(--bg);display:flex;align-items:center;justify-content:center;font-size:24px;flex:none}
+.ric.sm{width:36px;height:36px;font-size:19px;border-radius:11px}
+.cnt{font-size:12px;color:var(--muted);white-space:nowrap}
+.cnt.live{color:#2bb673;font-weight:700}
+
+/* avatars */
+.av{width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:24px;position:relative;flex:none}
+.av.sm{width:30px;height:30px;font-size:16px;cursor:pointer}
+.av.md{width:38px;height:38px;font-size:20px}
+.av.xl{width:84px;height:84px;font-size:44px}
+.av .dot{position:absolute;right:0;bottom:0;width:12px;height:12px;border-radius:50%;background:#2bb673;border:2px solid var(--card)}
+
+/* me */
+.mecard{text-align:center;padding:20px 14px 4px}
+.mecard .av{margin:0 auto}
+.mecard h2{margin:8px 0 0}
+.form{padding:6px 16px 24px}
+.avgrid{display:grid;grid-template-columns:repeat(8,1fr);gap:6px}
+.avopt{border:2px solid transparent;background:var(--bg);border-radius:10px;font-size:20px;padding:5px 0}
+.avopt.on{border-color:var(--brand)}
+
+/* chat */
+.chat{position:absolute;inset:0;background:var(--bg);display:flex;flex-direction:column;z-index:20}
+.chat-top{display:flex;align-items:center;gap:10px;padding:8px 12px;padding-top:max(8px,env(safe-area-inset-top));background:var(--brand);color:#fff}
+.chat-top .back{border:0;background:none;color:#fff;font-size:30px;line-height:1;padding:0 6px}
+.chat-title{flex:1;min-width:0;display:flex;align-items:center;gap:10px;cursor:pointer}
+.chat-title .ric{background:rgba(255,255,255,.2)}
+.chat-title b{display:block}
+.chat-title .sub{font-size:12px;opacity:.9}
+.msgs{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:6px;-webkit-overflow-scrolling:touch}
+.m{display:flex;gap:8px;align-items:flex-end;max-width:88%}
+.m.me{align-self:flex-end;flex-direction:row-reverse}
+.bub{background:var(--bubble-them);border-radius:16px 16px 16px 4px;padding:7px 11px;box-shadow:0 1px 1px rgba(0,0,0,.07);min-width:64px;word-break:break-word}
+.m.me .bub{background:var(--bubble-me);color:#fff;border-radius:16px 16px 4px 16px}
+.m.me a{color:#fff}
+.who{font-size:12px;font-weight:700;color:var(--brand);cursor:pointer;margin-bottom:1px}
+.txt{white-space:pre-wrap;line-height:1.35}
+.ts{font-size:10px;opacity:.6;text-align:right;margin-top:2px}
+.sys{align-self:center;font-size:12px;color:var(--muted);background:var(--line);padding:3px 11px;border-radius:12px}
+.typing{height:20px;padding:0 16px;font-size:12px;color:var(--muted);font-style:italic}
+.emoji{display:grid;grid-template-columns:repeat(8,1fr);gap:2px;padding:8px;background:var(--card);border-top:1px solid var(--line);max-height:170px;overflow:auto}
+.emoji button{border:0;background:none;font-size:22px;padding:4px 0;border-radius:8px}
+.composer{display:flex;gap:8px;align-items:flex-end;padding:8px;padding-bottom:max(8px,env(safe-area-inset-bottom));background:var(--card);border-top:1px solid var(--line)}
+.composer textarea{flex:1;resize:none;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:20px;padding:9px 14px;font-size:16px;max-height:110px;outline:none;line-height:1.3}
+.circle{width:40px;height:40px;border-radius:50%;border:0;background:var(--bg);font-size:20px;flex:none}
+.circle.send{background:var(--brand);color:#fff;font-size:17px}
+
+/* sheet + toast */
+.sheet-wrap{position:absolute;inset:0;background:rgba(0,0,0,.45);z-index:40;display:flex;align-items:flex-end}
+.sheet{background:var(--card);width:100%;border-radius:20px 20px 0 0;max-height:88%;overflow:auto;padding:18px 16px;padding-bottom:max(18px,env(safe-area-inset-bottom))}
+.sheet h3{margin:0 0 4px}
+.profile{text-align:center}
+.profile .av{margin:0 auto 8px}
+.profile h2{margin:0}
+.profile .status{margin:8px 0;font-style:italic}
+.profile .bio{margin:8px 0;white-space:pre-wrap}
+.facts{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:10px 0}
+.facts span{background:var(--bg);border-radius:20px;padding:4px 11px;font-size:13px}
+.actions{display:flex;gap:8px;margin-top:14px}
+.actions .btn{flex:1}
+.toast{position:absolute;left:50%;transform:translateX(-50%);top:max(14px,env(safe-area-inset-top));background:#222;color:#fff;padding:10px 16px;border-radius:24px;z-index:60;font-size:14px;max-width:90%;box-shadow:0 6px 20px rgba(0,0,0,.3)}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <section id="splash" class="splash">
+    <div class="big">🧶</div>
+    <b>Connecting…</b>
+  </section>
+
+  <section id="auth" class="auth hidden">
+    <div class="brand">
+      <div class="big">🧶</div>
+      <h1>yarn</h1>
+      <p>Let's yarn! Chatrooms, private chats and new friends.</p>
+    </div>
+    <div class="card">
+      <div class="seg" id="seg">
+        <button type="button" data-m="login" class="on">Log in</button>
+        <button type="button" data-m="register">Sign up</button>
+      </div>
+      <form id="authForm" autocomplete="on">
+        <input class="inp" id="authUser" placeholder="Username" autocomplete="username" autocapitalize="none" maxlength="20" required>
+        <input class="inp" id="authPass" type="password" placeholder="Password" autocomplete="current-password" style="margin-top:10px" required>
+        <button class="btn full" id="authBtn">Log in</button>
+        <div class="err" id="authErr"></div>
+      </form>
+    </div>
+  </section>
+
+  <section id="main" class="main hidden">
+    <header class="top">
+      <div class="logo">🧶 yarn</div>
+      <div class="conn" id="conn"><i></i><span id="connText"></span></div>
+    </header>
+    <main class="content" id="content"></main>
+    <nav class="nav" id="nav">
+      <button data-tab="chats"><span class="ic">💬</span>Chats<span class="nbadge hidden"></span></button>
+      <button data-tab="rooms"><span class="ic">🏠</span>Rooms<span class="nbadge hidden"></span></button>
+      <button data-tab="friends"><span class="ic">👥</span>Friends<span class="nbadge hidden"></span></button>
+      <button data-tab="people"><span class="ic">🔎</span>People<span class="nbadge hidden"></span></button>
+      <button data-tab="me"><span class="ic">🙂</span>Me<span class="nbadge hidden"></span></button>
+    </nav>
+  </section>
+
+  <section id="chat" class="chat hidden">
+    <div class="chat-top">
+      <button class="back" id="back" aria-label="Back">‹</button>
+      <div class="chat-title" id="chatTitle"></div>
+    </div>
+    <div class="msgs" id="msgs"></div>
+    <div class="typing" id="typing"></div>
+    <div class="emoji hidden" id="emoji"></div>
+    <form class="composer" id="composer">
+      <button type="button" class="circle" id="emojiBtn" aria-label="Emoji">😊</button>
+      <textarea id="mi" rows="1" maxlength="1000" placeholder="Type a message"></textarea>
+      <button class="circle send" aria-label="Send">➤</button>
+    </form>
+  </section>
+
+  <div id="sheetWrap" class="sheet-wrap hidden"><div id="sheet" class="sheet"></div></div>
+  <div id="toast" class="toast hidden"></div>
+</div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script>
+(() => {
+'use strict';
+
+/* ---------- tiny helpers ---------- */
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => Array.from(el.querySelectorAll(s));
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const linkify = t => esc(t).replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener noreferrer">$1</a>');
+const store = {
+  get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } },
+  set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} },
+  del: k => { try { localStorage.removeItem(k); } catch (e) {} }
+};
+const pad = n => String(n).padStart(2, '0');
+const fmtTime = ts => { const d = new Date(ts); return pad(d.getHours()) + ':' + pad(d.getMinutes()); };
+const fmtWhen = ts => {
+  const d = new Date(ts), n = new Date();
+  if (d.toDateString() === n.toDateString()) return fmtTime(ts);
+  const y = new Date(n); y.setDate(n.getDate() - 1);
+  if (d.toDateString() === y.toDateString()) return 'Yesterday';
+  return d.toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
+};
+const cap = s => s ? s.charAt(0).toUpperCase() + s.slice(1) : '';
+const presence = u => u.online ? 'Online' : 'Last seen ' + fmtWhen(u.lastSeen);
+const meta = u => [cap(u.gender), u.age || '', u.location].filter(Boolean).join(' · ');
+const empty = (icon, title, sub) => `<div class="empty"><div class="ei">${icon}</div><b>${esc(title)}</b><p>${esc(sub)}</p></div>`;
+const avatar = (u, size = '') => `<div class="av ${size}" style="background:${esc(u.color)}">${esc(u.avatar)}${u.online ? '<i class="dot"></i>' : ''}</div>`;
+const EMOJIS = '😀 😃 😄 😁 😆 😅 😂 🤣 😊 😇 🙂 😉 😍 🥰 😘 😋 😜 🤪 😎 🤩 🥳 😏 😒 😞 😔 😢 😭 😤 😡 🤯 😱 🤔 🤗 🙄 😴 🤒 👍 👎 👏 🙌 🙏 💪 👋 🤝 ❤️ 💔 💕 🔥 ✨ 🎉 💯 ⚽ 🎵 🍕 🍔 🍻 🌍 🚀 👀'.split(' ');
+
+/* ---------- state ---------- */
+const S = {
+  token: store.get('yarn.token'),
+  me: null,
+  avatars: [],
+  roomEmojis: [],
+  tab: 'chats',
+  rooms: [],
+  convos: [],
+  friends: { friends: [], incoming: [], outgoing: [] },
+  chat: null,
+  inApp: false
+};
+let socket = null;
+let toastTimer = null;
+const typers = {};
+
+function show(which) {
+  ['splash', 'auth', 'main'].forEach(id => $('#' + id).classList.toggle('hidden', id !== which));
+}
+function toast(text) {
+  const t = $('#toast');
+  t.textContent = text;
+  t.classList.remove('hidden');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.add('hidden'), 3000);
+}
+function openSheet(html) { $('#sheet').innerHTML = html; $('#sheetWrap').classList.remove('hidden'); }
+function closeSheet() { $('#sheetWrap').classList.add('hidden'); }
+
+const call = (ev, data = {}) => new Promise(resolve => {
+  if (!socket || !socket.connected) return resolve({ ok: false, error: 'You are offline. Reconnecting…' });
+  socket.timeout(10000).emit(ev, data, (err, res) => resolve(err ? { ok: false, error: 'Request timed out.' } : res));
+});
+
+async function post(path, body) {
+  const r = await fetch(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error || 'Request failed.');
+  return j;
+}
+
+/* ---------- auth ---------- */
+let authMode = 'login';
+$('#seg').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  authMode = b.dataset.m;
+  $$('#seg button').forEach(x => x.classList.toggle('on', x === b));
+  $('#authBtn').textContent = authMode === 'login' ? 'Log in' : 'Create account';
+  $('#authPass').autocomplete = authMode === 'login' ? 'current-password' : 'new-password';
+  $('#authErr').textContent = '';
+});
+
+async function submitAuth() {
+  const btn = $('#authBtn'); btn.disabled = true; $('#authErr').textContent = '';
+  try {
+    const j = await post('/api/' + authMode, { username: $('#authUser').value, password: $('#authPass').value });
+    S.token = j.token; store.set('yarn.token', j.token);
+    $('#authPass').value = '';
+    show('splash');
+    connect();
+  } catch (ex) {
+    $('#authErr').textContent = ex.message;
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+function clearSession() {
+  store.del('yarn.token'); S.token = null; S.me = null; S.inApp = false; S.chat = null;
+  if (socket) { socket.disconnect(); socket = null; }
+  $('#chat').classList.add('hidden'); closeSheet();
+  show('auth');
+}
+async function doLogout() {
+  const token = S.token;
+  try { await post('/api/logout', { token }); } catch (e) {}
+  clearSession();
+}
+
+/* ---------- socket ---------- */
+function setConn(ok) {
+  $('#conn').classList.toggle('off', !ok);
+  $('#connText').textContent = ok ? '' : 'Reconnecting…';
+}
+
+function connect() {
+  if (socket) socket.disconnect();
+  socket = io({ auth: { token: S.token }, reconnectionDelayMax: 5000 });
+  socket.on('connect_error', err => {
+    if (err && err.message === 'unauthorized') clearSession(); else setConn(false);
+  });
+  socket.on('connect', () => setConn(true));
+  socket.on('disconnect', () => setConn(false));
+  socket.on('hello', onHello);
+
+  socket.on('room:message', ({ roomId, msg }) => {
+    if (S.chat && S.chat.kind === 'room' && S.chat.id === roomId) appendMsg(msg);
+  });
+  socket.on('room:members', ({ roomId, members }) => {
+    if (S.chat && S.chat.kind === 'room' && S.chat.id === roomId) { S.chat.members = members; setChatHeader(); }
+  });
+  socket.on('room:count', ({ id, count }) => {
+    const r = S.rooms.find(x => x.id === id);
+    if (r) { r.count = count; if (S.tab === 'rooms') fillRooms(); }
+  });
+  socket.on('rooms:new', room => {
+    if (!S.rooms.find(r => r.id === room.id)) S.rooms.push(room);
+    if (S.tab === 'rooms') fillRooms();
+  });
+  socket.on('dm:message', ({ peer, msg }) => {
+    const mine = msg.from === S.me.username;
+    if (S.chat && S.chat.kind === 'dm' && S.chat.id === peer) {
+      appendMsg(msg);
+      if (!mine) socket.emit('dm:read', { peer });
+    } else if (!mine) {
+      toast(msg.display + ': ' + msg.text.slice(0, 60));
+    }
+    refreshConvos();
+  });
+  socket.on('friends:update', () => refreshFriends());
+  socket.on('notify', ({ text }) => toast(text));
+  socket.on('presence', onPresence);
+  socket.on('typing', onTyping);
+}
+
+async function onHello({ me, avatars, roomEmojis }) {
+  S.me = me; S.avatars = avatars; S.roomEmojis = roomEmojis;
+  if (!S.inApp) { S.inApp = true; show('main'); }
+  await Promise.all([refreshRooms(), refreshConvos(), refreshFriends()]);
+  renderTab();
+  if (S.chat) loadChat(); // re-join after a reconnect
+}
+
+function onPresence({ username, online }) {
+  const patch = u => { if (u && u.username === username) { u.online = online; if (!online) u.lastSeen = Date.now(); } };
+  S.convos.forEach(c => patch(c.user));
+  S.friends.friends.forEach(patch);
+  if (S.chat && S.chat.kind === 'dm' && S.chat.user) { patch(S.chat.user); setChatHeader(); }
+  if (S.tab === 'chats' || S.tab === 'friends') renderTab();
+}
+
+/* ---------- data refresh ---------- */
+async function refreshRooms() {
+  const r = await call('rooms:list'); if (!r.ok) return;
+  S.rooms = r.rooms;
+  if (S.tab === 'rooms') fillRooms();
+}
+async function refreshConvos() {
+  const r = await call('dm:list'); if (!r.ok) return;
+  S.convos = r.convos;
+  updateBadges();
+  if (S.tab === 'chats') renderTab();
+}
+async function refreshFriends() {
+  const r = await call('friends:list'); if (!r.ok) return;
+  S.friends = { friends: r.friends, incoming: r.incoming, outgoing: r.outgoing };
+  updateBadges();
+  if (S.tab === 'friends') renderTab();
+}
+
+/* ---------- tabs ---------- */
+function setBadge(tab, n) {
+  const b = $(`#nav [data-tab="${tab}"] .nba
